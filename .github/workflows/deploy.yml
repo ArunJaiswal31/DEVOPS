@@ -1,0 +1,31 @@
+name: AWS Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+# 1. This block is MANDATORY for OIDC token exchange
+permissions:
+  id-token: write   # Required to request the JWT token from AWS
+  contents: read    # Required to check out your repository code
+
+jobs:
+  Deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 2. Check out your code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 3. Authenticate with AWS using your IAM Role secret
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1 # Replace with your target AWS region
+
+      # 4. Run your AWS commands safely
+      - name: Verify AWS Connection
+        run: |
+          aws sts get-caller-identity
